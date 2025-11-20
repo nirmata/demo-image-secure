@@ -1,0 +1,55 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-gcp-secure-tags
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    # 1) Require presence of the three labels
+    - name: require-secure-tags
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "GCP secure tags (environment, data-classification, owner) are required."
+        pattern:
+          metadata:
+            labels:
+              gcp.secure-tags.io/environment: "?*"
+              gcp.secure-tags.io/data-classification: "?*"
+              gcp.secure-tags.io/owner: "?*"
+    - name: validate-secure-tag-values
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "GCP secure tag values must be from the approved set."
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.metadata.labels.\"gcp.secure-tags.io/environment\" }}"
+                operator: AllNotIn
+                value:
+                  - prod
+                  - nonprod
+              - key: "{{ request.object.metadata.labels.\"gcp.secure-tags.io/data-classification\" }}"
+                operator: AllNotIn
+                value:
+                  - public
+                  - internal
+                  - confidential

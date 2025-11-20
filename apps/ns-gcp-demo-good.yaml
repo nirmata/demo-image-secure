@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gcp-demo
+  labels:
+    gcp.secure-tags.io/environment: nonprod
+    gcp.secure-tags.io/data-classification: internal
+    gcp.secure-tags.io/owner: team-omega

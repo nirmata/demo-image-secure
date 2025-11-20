@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: with-resources-demo
+  namespace: gcp-demo
+  labels:
+    app: with-resources-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: with-resources-demo
+  template:
+    metadata:
+      labels:
+        app: with-resources-demo
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/nirmata/demo-image-secure/golden-nginx:demo
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"

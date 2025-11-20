@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gcp-demo-app
+  namespace: gcp-demo
+  labels:
+    app: gcp-demo-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gcp-demo-app
+  template:
+    metadata:
+      labels:
+        app: gcp-demo-app
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/nirmata/dev-team/golden/nginx:v1.0
+          ports:
+            - containerPort: 80

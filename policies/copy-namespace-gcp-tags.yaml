@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: copy-namespace-gcp-tags
+spec:
+  background: true
+  rules:
+    - name: copy-gcp-tags-from-namespace
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+      context:
+        - name: nslabels
+          apiCall:
+            urlPath: "/api/v1/namespaces/{{ request.namespace }}"
+            jmesPath: "metadata.labels"
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            labels:
+              gcp.secure-tags.io/environment: "{{ nslabels.\"gcp.secure-tags.io/environment\" }}"
+              gcp.secure-tags.io/data-classification: "{{ nslabels.\"gcp.secure-tags.io/data-classification\" }}"
+              gcp.secure-tags.io/owner: "{{ nslabels.\"gcp.secure-tags.io/owner\" }}"

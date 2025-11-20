@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-image-demo
+  namespace: image-policy-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-image-demo
+  template:
+    metadata:
+      labels:
+        app: bad-image-demo
+    spec:
+      containers:
+        - name: bad
+          image: nginx:latest

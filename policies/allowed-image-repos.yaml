@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: allowed-image-repos
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-image-repos
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "Only golden images from ghcr.io/nirmata/dev-team/golden/* are allowed."
+        pattern:
+          spec:
+            template:
+              spec:
+                containers:
+                  - image: "ghcr.io/nirmata/dev-team/golden/*"
+                =(initContainers):
+                  - image: "ghcr.io/nirmata/dev-team/golden/*"

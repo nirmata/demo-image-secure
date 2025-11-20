@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: no-resources-demo
+  namespace: gcp-demo
+  labels:
+    app: no-resources-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: no-resources-demo
+  template:
+    metadata:
+      labels:
+        app: no-resources-demo
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/nirmata/dev-team/golden/nginx:v1.0
+          ports:
+            - containerPort: 80
